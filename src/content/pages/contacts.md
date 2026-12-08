@@ -8,17 +8,6 @@ date: 2024-01-24T12:00:00+9
 
 - info@nectarition.jp
 
-### チーム
-
-- 企画本部
-  - info@nectarition.jp
-- 催事開催部門
-  - blossom@nectarition.jp
-- 開発部門
-  - cherry-pick@nectarition.jp
-- デザイン部門
-  - daylily@nectarition.jp
-
 ### 主宰
 
 - 染宮ねいろ
@@ -29,26 +18,10 @@ date: 2024-01-24T12:00:00+9
 
 ## イベント
 
-### 小春六花はヨーグルトが食べたい (小春六花オンリー)
-
-- チーム: 催事開催部門
-- 特設サイト: https://kohatabe.jp
-- Twitterアカウント: [@nct_kohatabe](https://twitter.com/nct_kohatabe)
-
-### 小樽潮風高校文化祭 しおばな祭 (TOKYO6キャラクターオンリー)
-
-- チーム: 催事開催部門
-- 特設サイト: https://shiokazehs.jp
-- Twitterアカウント: [@nct_kohatabe](https://twitter.com/nct_kohatabe)
-
-### Synthesizer V Unofficial Festival
-
-- チーム: Nectarition Acerola(企画本部)
-- 特設サイト: https://synthvfes.jp
-- Twitterアカウント: [@nct_synthv](https://twitter.com/nct_synthv)
-
-### ふたばすてっぷ (双葉湊音オンリー)
-
-- チーム: 企画本部
-- 特設サイト: https://futabastep.net
-- Twitterアカウント: [@futabastep](https://twitter.com/futabastep)
+| イベント | Web | X |
+| - | - | - |
+| 小春六花はヨーグルトが食べたい (小春六花オンリー) | [Web](https://kohatabe.jp) | [X](https://twitter.com/nct_kohatabe) |
+| 小樽潮風高校文化祭 しおばな祭 (TOKYO6キャラクターオンリー) | [Web](https://shiokazehs.jp) | [X](https://twitter.com/nct_shiokazehs) |
+| ふたばすてっぷ (双葉湊音オンリー) | [Web](https://futabastep.net) | [X](https://twitter.com/nct_futabastep) |
+| かのんの花が咲く頃に (唯世かのんオンリー) | [Web](https://kanosaku.net) | [X](https://twitter.com/nct_kanosaku) |
+| Synthesizer V Unofficial Festival | [Web](https://synthvfes.jp) | [X](https://twitter.com/nct_synthv) |

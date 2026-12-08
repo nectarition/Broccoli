@@ -1,12 +1,10 @@
 ---
 title: "Leader's Profile"
 description: 'ねくたりしょん主宰 略歴'
-date: 2025-12-31T12:00:00+9
+date: 2026-12-08T12:00:00+9
 ---
 
 ## 主宰: 染宮ねいろ
-
-> 食わず嫌いをしない。 / Don't judge by looks.
 
 2002年生まれ。趣味は旅行。    
 実地開催イベントの運営が好きで、高校生時代から某所の館内担当で活動中。その経験を活かし、2019年より即売会イベントを主催している。  
@@ -28,8 +26,3 @@ date: 2025-12-31T12:00:00+9
 
 > [keys.opengpg.org](https://keys.openpgp.org/search?q=A51A5C63D0DA50B2B64B44EBBC30D9572FE96AAD)  
 > Fingerprint: A51A 5C63 D0DA 50B2 B64B 44EB BC30 D957 2FE9 6AAD
-
-#### Revoked: 9130 CD95 2A28 9F91
-
-> [keys.opengpg.org](https://keys.openpgp.org/search?q=91663840771CB0ADF9E3B6489130CD952A289F91)  
-> Fingerprint: 9166 3840 771C B0AD F9E3 B648 9130 CD95 2A28 9F91

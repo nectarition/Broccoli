@@ -124,19 +124,22 @@ table {
   width: 100%;
   
   thead {
-
   }
   tbody {
     border-top: 2px solid var(--border-color);
     border-bottom: 2px solid var(--primary-brand-color);
   }
 
-  tr {
-  }
 
   th, td {
-    padding: 5px;
+    padding: 10px;
     word-break: break-word;
+  }
+
+  tr:not(:last-child) {
+    th, td {
+      border-bottom: 1px solid var(--border-color);
+    }
   }
 }
 

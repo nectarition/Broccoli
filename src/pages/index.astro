@@ -3,6 +3,9 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
 import dayjs from "dayjs";
+import { existsSync, readdirSync } from "node:fs";
+import { extname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const posts = await getCollection("posts");
 const releases = await getCollection("releases");
@@ -15,16 +18,69 @@ const sortedReleases = releases
   .filter((p) => p.data.showList)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 5);
+
+const heroImagePublicDir = "/assets/hero";
+const heroImageDirPath = fileURLToPath(
+  new URL("../../public/assets/hero/", import.meta.url),
+);
+const imageExtensions = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif"]);
+
+const heroBackgrounds = existsSync(heroImageDirPath)
+  ? readdirSync(heroImageDirPath, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isFile() &&
+          imageExtensions.has(extname(entry.name).toLowerCase()),
+      )
+      .map((entry) => entry.name)
+      .sort((a, b) =>
+        a.localeCompare(b, "ja", {
+          numeric: true,
+          sensitivity: "base",
+        }),
+      )
+      .map((filename) => `${heroImagePublicDir}/${filename}`)
+  : [];
 ---
 
 <BaseLayout>
-  <div class="hero">
+  <div class="hero" data-hero-carousel data-interval="7500">
+    <div class="hero_backgrounds" aria-hidden="true">
+      {
+        heroBackgrounds.map((image, index) => (
+          <div
+            class:list={["hero_background", { "is-active": index === 0 }]}
+            style={`background-image: url('${image}')`}
+            data-hero-slide
+            data-bg-url={image}
+          />
+        ))
+      }
+    </div>
     <div class="hero_brand">
       <div class="hero_brand_subTitle">いろいろやります、</div>
       <div class="hero_brand_title">ねくたりしょん。</div>
       <div class="hero_brand_description">
         染宮ねいろの活動知見を共有して、いい感じに成長していくサークル。
       </div>
+    </div>
+    <div class="hero_dots" role="tablist" aria-label="ヒーロー背景の切り替え">
+      {
+        heroBackgrounds.map((_, index) => (
+          <button
+            type="button"
+            class:list={["hero_dot", { "is-active": index === 0 }]}
+            data-hero-dot
+            data-slide-index={index}
+            aria-label={`${index + 1}枚目の背景`}
+            aria-current={index === 0 ? "true" : "false"}
+          >
+            <span class="hero_dot_track" aria-hidden="true">
+              <span class="hero_dot_fill" data-hero-dot-fill />
+            </span>
+          </button>
+        ))
+      }
     </div>
   </div>
   <div class="container">
@@ -38,7 +94,8 @@ const sortedReleases = releases
         <p>
           2020年12月14日に、染宮ねいろ個人の活動をさらに発展すべく設立したサークル。<br
           />
-          「マインド: <b>いろいろやります。</b>」を掲げ日々活動中。
+          「マインド: <b>いろいろやります。</b
+          >」を掲げ、活動拠点である名古屋を中心に日本全国で活動しています。
         </p>
       </div>
 
@@ -171,6 +228,110 @@ const sortedReleases = releases
   </div>
 </BaseLayout>
 
+<script>
+  (() => {
+    const hero = document.querySelector<HTMLElement>("[data-hero-carousel]");
+    if (!hero) return;
+
+    const slides = Array.from(
+      hero.querySelectorAll<HTMLElement>("[data-hero-slide]"),
+    );
+    const dots = Array.from(
+      hero.querySelectorAll<HTMLButtonElement>("[data-hero-dot]"),
+    );
+
+    if (slides.length === 0 || slides.length !== dots.length) return;
+
+    const intervalMs = Number(hero.dataset.interval ?? "5000");
+    const shouldAutoRotate = !window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    hero.style.setProperty("--hero-interval-ms", `${intervalMs}ms`);
+
+    let activeIndex = 0;
+    let timerId: number | undefined;
+
+    const preloadImage = (url: string) =>
+      new Promise<void>((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve();
+        image.onerror = () => resolve();
+        image.src = url;
+      });
+
+    const preloadAllSlideImages = async () => {
+      const imageUrls = slides
+        .map((slide) => slide.dataset.bgUrl)
+        .filter((url): url is string => Boolean(url));
+
+      await Promise.allSettled(imageUrls.map((url) => preloadImage(url)));
+    };
+
+    const restartProgressAnimation = (targetIndex: number) => {
+      dots.forEach((dot, index) => {
+        const fill = dot.querySelector<HTMLElement>("[data-hero-dot-fill]");
+        if (!fill) return;
+
+        if (index !== targetIndex) {
+          fill.classList.remove("is-animating");
+          return;
+        }
+
+        fill.classList.remove("is-animating");
+        void fill.offsetWidth;
+        fill.classList.add("is-animating");
+      });
+    };
+
+    const setActiveSlide = (nextIndex: number) => {
+      const normalizedIndex =
+        ((nextIndex % slides.length) + slides.length) % slides.length;
+
+      slides.forEach((slide, index) => {
+        slide.classList.toggle("is-active", index === normalizedIndex);
+      });
+      dots.forEach((dot, index) => {
+        const isCurrent = index === normalizedIndex;
+        dot.classList.toggle("is-active", isCurrent);
+        dot.setAttribute("aria-current", isCurrent ? "true" : "false");
+      });
+
+      restartProgressAnimation(normalizedIndex);
+
+      activeIndex = normalizedIndex;
+    };
+
+    const stopAutoRotate = () => {
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+        timerId = undefined;
+      }
+    };
+
+    const startAutoRotate = () => {
+      if (!shouldAutoRotate || slides.length <= 1) return;
+
+      stopAutoRotate();
+      timerId = window.setTimeout(() => {
+        setActiveSlide(activeIndex + 1);
+        startAutoRotate();
+      }, intervalMs);
+    };
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener("click", () => {
+        setActiveSlide(index);
+        startAutoRotate();
+      });
+    });
+
+    setActiveSlide(0);
+    startAutoRotate();
+    void preloadAllSlideImages();
+  })();
+</script>
+
 <style lang="scss">
   .container {
     margin-bottom: 40px;
@@ -222,16 +383,69 @@ const sortedReleases = releases
     }
   }
   .hero {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
     color: #ffffff;
     background-color: var(--primary-brand-color);
     font-weight: bold;
+    isolation: isolate;
+    margin-bottom: 40px;
+
+    @media screen and (max-width: 840px) {
+      min-height: 220px;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgb(0 0 0 / 40%) 0%,
+        rgb(0 0 0 / 55%) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    &_backgrounds {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    &_background {
+      position: absolute;
+      inset: 0;
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 700ms ease;
+      will-change: opacity, transform;
+
+      &.is-active {
+        opacity: 1;
+        animation: hero-background-zoom var(--hero-interval-ms, 5000ms) linear
+          forwards;
+      }
+    }
 
     &_brand {
-      margin-bottom: 40px;
+      margin-bottom: 0;
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
 
-      padding: 100px 10%;
+      padding: 40px 10% 70px;
       @media screen and (max-width: 840px) {
-        padding: 20px;
+        padding: 16px 16px 42px;
         font-size: 0.75rem;
       }
 
@@ -245,6 +459,85 @@ const sortedReleases = releases
       &_description {
         margin-top: 5px;
       }
+    }
+
+    &_dots {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 14px 12px;
+
+      @media screen and (max-width: 840px) {
+        gap: 5px;
+        padding: 0 10px 8px;
+      }
+    }
+
+    &_dot {
+      flex: 1;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 200ms ease;
+
+      &:hover,
+      &:focus-visible {
+        transform: translateY(-1px);
+      }
+
+      &_track {
+        width: 100%;
+        height: 3px;
+        border-radius: 9999px;
+        overflow: hidden;
+        background-color: rgb(255 255 255 / 32%);
+      }
+
+      &_fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        background-color: #ffffff;
+        transform-origin: left center;
+        transform: scaleX(0);
+        opacity: 0;
+
+        &.is-animating {
+          opacity: 1;
+          animation: hero-progress-fill var(--hero-interval-ms, 5000ms) linear
+            forwards;
+        }
+      }
+    }
+  }
+
+  @keyframes hero-progress-fill {
+    0% {
+      transform: scaleX(0);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes hero-background-zoom {
+    0% {
+      transform: scale(1.1);
+    }
+    100% {
+      transform: scale(1.02);
     }
   }
 
